@@ -21,3 +21,4 @@ The built-in list of cities, states and countries comes from the npm package
 
 Because the page includes data from a GPL-3.0 package, this project is shared under the
 [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html). The full license text is in the `LICENSE` file.
+

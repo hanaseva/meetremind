@@ -72,10 +72,15 @@ input::placeholder{color:var(--mute);opacity:.75}
 <h2>3. Add your videoconference details.</h2>
 <label>Videoconference link (Zoom, Google Meet, etc.)</label><input id="link" placeholder="For example: https://zoom.us/j/123456789" autocomplete="off">
 <div class="row"><div><label>Meeting ID (optional)</label><input id="mid" placeholder="For example: 123 456 789" autocomplete="off"></div><div><label>Passcode (optional)</label><input id="pass" placeholder="For example: abc123" autocomplete="off"></div></div>
-<label>Extra note (optional, added to the end of the message)</label><textarea id="note" style="min-height:70px"></textarea>
 </section>
+
 <section>
-<h2>4. Copy and send your meeting reminder.</h2>
+<h2>4. Add an extra note (optional).</h2>
+<label>Anything you would like to add to the end of the message</label><textarea id="note" style="min-height:70px"></textarea>
+</section>
+
+<section>
+<h2>5. Copy and send your meeting reminder.</h2>
 <div class="row" style="margin-bottom:8px">
 <button class="p" id="copy">Copy message</button>
 <a id="wa" target="_blank" rel="noopener" style="flex:1 1 120px;text-decoration:none"><button style="width:100%">Open in WhatsApp</button></a>

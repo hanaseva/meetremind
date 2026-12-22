@@ -39,6 +39,7 @@ button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-
 .opt.on,.opt:hover{background:var(--bg)}
 .opt.none{color:var(--mute);cursor:default}
 .foot{margin:6px 2px 24px}.foot a{color:var(--acc)}
+input::placeholder{color:var(--mute);opacity:.75}
 </style>
 </head>
 <body>
@@ -69,8 +70,8 @@ button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-
 
 <section>
 <h2>3. Add your videoconference details.</h2>
-<label>Videoconference link (Zoom, Google Meet, etc.)</label><input id="link">
-<div class="row"><div><label>Meeting ID</label><input id="mid"></div><div><label>Passcode</label><input id="pass"></div></div>
+<label>Videoconference link (Zoom, Google Meet, etc.)</label><input id="link" placeholder="For example: https://zoom.us/j/123456789" autocomplete="off">
+<div class="row"><div><label>Meeting ID (optional)</label><input id="mid" placeholder="For example: 123 456 789" autocomplete="off"></div><div><label>Passcode (optional)</label><input id="pass" placeholder="For example: abc123" autocomplete="off"></div></div>
 <label>Extra note (optional, added to the end of the message)</label><textarea id="note" style="min-height:70px"></textarea>
 </section>
 <section>
@@ -110,9 +111,10 @@ function ta(inp,list,pick){let items=[],act=-1;
  inp.addEventListener("blur",()=>setTimeout(()=>{if(!tap)hide()},150))}
 
 const POOL=[["Honolulu, Hawaii, USA","Pacific/Honolulu"],["Los Angeles, California, USA","America/Los_Angeles"],["Denver, Colorado, USA","America/Denver"],["Chicago, Illinois, USA","America/Chicago"],["New York City, New York, USA","America/New_York"],["Ciudad de México, Mexico","America/Mexico_City"],["São Paulo, Brazil","America/Sao_Paulo"],["London, England, UK","Europe/London"],["Lagos, Nigeria","Africa/Lagos"],["Paris, Île-de-France, France","Europe/Paris"],["Cairo, Egypt","Africa/Cairo"],["Johannesburg, Gauteng, South Africa","Africa/Johannesburg"],["Nairobi, Nairobi City, Kenya","Africa/Nairobi"],["Dubai, UAE","Asia/Dubai"],["Mumbai, Maharashtra, India","Asia/Kolkata"],["Bangkok, Thailand","Asia/Bangkok"],["Perth, Western Australia, Australia","Australia/Perth"],["Tokyo, Japan","Asia/Tokyo"],["Sydney, New South Wales, Australia","Australia/Sydney"],["Auckland, Auckland Region, New Zealand","Pacific/Auckland"]];
-const DEF={day:"0",time:"08:00",date:"",home:"",hz:"",link:"https://zoom.us/j/123456789",mid:"123 456 789",pass:"abc123",note:"",cities:[]};
+const DEF={day:"0",time:"08:00",date:"",home:"",hz:"",link:"",mid:"",pass:"",note:"",cities:[]};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const r=localStorage.getItem("mrg4");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(S.link==="https://zoom.us/j/123456789"&&S.mid==="123 456 789"&&S.pass==="abc123"){S.link="";S.mid="";S.pass=""}
 if(!S.home)randomize();
 function save(){try{localStorage.setItem("mrg4",JSON.stringify(S))}catch(e){}}
 
@@ -131,7 +133,7 @@ function sortC(){try{const ts=instant();if(!isNaN(ts))S.cities.sort((a,b)=>off(t
 function build(){let ts;try{ts=instant();if(isNaN(ts))throw 0}catch(e){return{text:"Please choose the meeting’s home city.",when:""}}
  sortC();const lines=[];for(const c of S.cities){try{const f=fmt(ts,c[1]);lines.push(`● ${f.day} at ${f.t} in ${c[0]}`)}catch(e){}}
  const ht=fmt(ts,S.hz).t.replace(/^(\d+) /,"$1:00 ");
- const text=["Meeting starting soon:","",(S.home||"").trim()+" "+ht+" Videoconference Meeting","",...lines,"",S.link,"","Meeting ID: "+S.mid,"Passcode: "+S.pass,...(S.note&&S.note.trim()?["",S.note.trim()]:[])].join("\n");
+ const text=["Meeting starting soon:","",(S.home||"").trim()+" "+ht+" Videoconference Meeting","",...lines,...(S.link&&S.link.trim()?["",S.link.trim()]:[]),...((S.mid&&S.mid.trim())||(S.pass&&S.pass.trim())?[""]:[]),...(S.mid&&S.mid.trim()?["Meeting ID: "+S.mid.trim()]:[]),...(S.pass&&S.pass.trim()?["Passcode: "+S.pass.trim()]:[]),...(S.note&&S.note.trim()?["",S.note.trim()]:[])].join("\n");
  return{text,when:"Calculated for: "+new Intl.DateTimeFormat("en-US",{timeZone:S.hz,dateStyle:"full",timeStyle:"short"}).format(ts)+" ("+S.home+")"}}
 function render(){const r=build();$("out").value=r.text;$("when").textContent=r.when;$("wa").href="https://wa.me/?text="+encodeURIComponent(r.text)}
 function chips(){sortC();const w=$("chips");w.innerHTML="";S.cities.forEach(c=>{const b=document.createElement("span");b.className="chip";const n=document.createElement("span");n.textContent=c[0];const x=document.createElement("button");x.type="button";x.className="x";x.textContent="✕";x.setAttribute("aria-label","Remove "+c[0]);x.onclick=()=>{if(Date.now()-lastPick<700)return;S.cities=S.cities.filter(y=>y[0]!==c[0]);save();chips();render()};b.append(n,x);w.append(b)})}
